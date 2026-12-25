@@ -26,11 +26,13 @@ One row is one meaning of one word or phrase.
 | `meaning_lat2026` | tuganmas, boqiy umr |
 | `source_raw` | Хазойинул-маоний, IVа-41; Хазойинул-маоний, IVа-15 |
 | `volume`, `page` | 1, 21 |
-| `status` | `unchecked` or `checked` |
+| `status` | `checked` once a person has compared the row with the scan, Arabic aside |
+| `arab_status` | the same for `headword_arab`; empty if there is no Arabic yet |
 
 There are also `homonym_number` and `meaning_number`. Meanings are given in
 Cyrillic, in the Latin alphabet of 1995, and in the alphabet that takes effect
-in April 2027 (ö, ğ, ş, ç). See [the nine rows of page 21](data/sample_page_21.csv).
+in April 2027 (ö, ğ, ş, ç). See [the nine rows of page 21](data/sample_page_21.csv). A person has checked them against
+the scan, except for the Arabic spellings.
 
 ## Run it
 

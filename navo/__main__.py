@@ -10,7 +10,7 @@ from navo.translit import to_latin_1995, to_latin_2026
 FIELDS = [
     "headword_cyr", "headword_arab", "homonym_number", "phrase_cyr",
     "meaning_number", "meaning_cyr", "meaning_lat1995", "meaning_lat2026",
-    "source_raw", "volume", "page", "status",
+    "source_raw", "volume", "page", "status", "arab_status",
 ]
 
 

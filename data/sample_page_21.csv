@@ -1,10 +1,10 @@
-headword_cyr,headword_arab,homonym_number,phrase_cyr,meaning_number,meaning_cyr,meaning_lat1995,meaning_lat2026,source_raw,volume,page,status
-ААЗЗ,,,,,энг азиз; азизроқ,eng aziz; azizroq,eng aziz; azizroq,"Хазойинул-маоний, IIIб-292",1,21,unchecked
-ААЗЗ,,,ааззи аҳбоб,,"дўстларнинг энг азизи, муҳтарами","doʻstlarning eng azizi, muhtarami","döstlarning eng azizi, muhtarami","Хазойинул-маоний, IVб-762",1,21,unchecked
-АБ,اب,,,,ота,ota,ota,"Лайли ва Мажнун, 74",1,21,unchecked
-АБАД,ابد,,,,"чексизлик, давомийлик, ниҳоятсизлик, сўнгги йўқ замон (азалнинг зидди)","cheksizlik, davomiylik, nihoyatsizlik, soʻnggi yoʻq zamon (azalning ziddi)","çeksizlik, davomiylik, nihoyatsizlik, sönggi yöq zamon (azalning ziddi)","Хазойинул-маоний, IIб-368; Муншаот, 138",1,21,unchecked
-АБАД,ابد,,абад нуқтаси,,"ягона бир дона хол, гўзалликнинг доимий ва ўзгармас белгиси","yagona bir dona xol, goʻzallikning doimiy va oʻzgarmas belgisi","yagona bir dona xol, gözallikning doimiy va özgarmas belgisi","Хазойинул-маоний, Iб-23",1,21,unchecked
-АБАД,ابد,,абад умри,,"туганмас, боқий умр","tuganmas, boqiy umr","tuganmas, boqiy umr","Хазойинул-маоний, IVа-41; Хазойинул-маоний, IVа-15",1,21,unchecked
-АБАД,ابد,,абад ҳаёти,,"туганмас, мангу ҳаёт","tuganmas, mangu hayot","tuganmas, mangu hayot","Хазойинул-маоний, IIIб-245",1,21,unchecked
-АБАДИЙ,,,,,"доимий, ҳамишалик","doimiy, hamishalik","doimiy, hamişalik","Муншаот, 135; Хазойинул-маоний, IVб-588",1,21,unchecked
-АБАДО,,,,,"доимо, ҳамиша","doimo, hamisha","doimo, hamişa","Сабъаи сайёр, 38-7",1,21,unchecked
+headword_cyr,headword_arab,homonym_number,phrase_cyr,meaning_number,meaning_cyr,meaning_lat1995,meaning_lat2026,source_raw,volume,page,status,arab_status
+ААЗЗ,,,,,энг азиз; азизроқ,eng aziz; azizroq,eng aziz; azizroq,"Хазойинул-маоний, IIIб-292",1,21,checked,
+ААЗЗ,,,ааззи аҳбоб,,"дўстларнинг энг азизи, муҳтарами","doʻstlarning eng azizi, muhtarami","döstlarning eng azizi, muhtarami","Хазойинул-маоний, IVб-762",1,21,checked,
+АБ,اب,,,,ота,ota,ota,"Лайли ва Мажнун, 74",1,21,checked,unchecked
+АБАД,ابد,,,,"чексизлик, давомийлик, ниҳоятсизлик, сўнгги йўқ замон (азалнинг зидди)","cheksizlik, davomiylik, nihoyatsizlik, soʻnggi yoʻq zamon (azalning ziddi)","çeksizlik, davomiylik, nihoyatsizlik, sönggi yöq zamon (azalning ziddi)","Хазойинул-маоний, IIб-368; Муншаот, 138",1,21,checked,unchecked
+АБАД,ابد,,абад нуқтаси,,"ягона бир дона хол, гўзалликнинг доимий ва ўзгармас белгиси","yagona bir dona xol, goʻzallikning doimiy va oʻzgarmas belgisi","yagona bir dona xol, gözallikning doimiy va özgarmas belgisi","Хазойинул-маоний, Iб-23",1,21,checked,unchecked
+АБАД,ابد,,абад умри,,"туганмас, боқий умр","tuganmas, boqiy umr","tuganmas, boqiy umr","Хазойинул-маоний, IVа-41; Хазойинул-маоний, IVа-15",1,21,checked,unchecked
+АБАД,ابد,,абад ҳаёти,,"туганмас, мангу ҳаёт","tuganmas, mangu hayot","tuganmas, mangu hayot","Хазойинул-маоний, IIIб-245",1,21,checked,unchecked
+АБАДИЙ,,,,,"доимий, ҳамишалик","doimiy, hamishalik","doimiy, hamişalik","Муншаот, 135; Хазойинул-маоний, IVб-588",1,21,checked,
+АБАДО,,,,,"доимо, ҳамиша","doimo, hamisha","doimo, hamişa","Сабъаи сайёр, 38-7",1,21,checked,
