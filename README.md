@@ -10,7 +10,7 @@ download as data. There isn't much open data for Uzbek and for Chagatai there's
 even less. I like digging data out of old Soviet books, so here we are.
 
 **It's early.** The code reads volume 1, but only page 21 is checked so far.
-I'm aiming for a first release of about 100 checked pages in May 2027.
+I'm aiming to finish volume 1, about 600 pages, by May 2027.
 
 ## The data
 
@@ -66,7 +66,7 @@ because the OCR loses dashes there. The letters have typos too (АБАДИИ ins
 - check for empty fields, duplicates and missing words
 - take the Arabic spellings from the index in volume 4
 - try better OCR
-- pages 21–120
+- the rest of volume 1
 
 ## Rights
 
