@@ -6,7 +6,7 @@ Navoi wrote in Chagatai, the old literary form of Uzbek. In 1983–85 a 4-volume
 dictionary of his words came out in Tashkent (*Alisher Navoiy asarlari tilining
 izohli lugʻati*). It gives each word's meaning in modern Uzbek and where Navoi
 used it. I could only find it as scans and an Android app, nothing you can
-download as data. There isn't much open data for Uzbek, and for Chagatai there's
+download as data. There isn't much open data for Uzbek and for Chagatai there's
 even less. I like digging data out of old Soviet books, so here we are.
 
 **It's early.** The code reads volume 1, but only page 21 is checked so far.
