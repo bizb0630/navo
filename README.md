@@ -70,8 +70,7 @@ because the OCR loses dashes there. The letters have typos too (АБАДИИ ins
 ## Rights
 
 The code is MIT. The dictionary isn't mine: the definitions belong to its authors
-and publisher, and I plan to ask for permission before releasing more. For now
-there are only nine short rows here, no scans.
+and publisher. 
 
 I also made [uzbek-idioms](https://huggingface.co/datasets/bizb0630/uzbek-idioms),
 4,408 rows from a dictionary of Uzbek idioms.
