@@ -1,20 +1,20 @@
 # navo
 
-Code that turns *Alisher Navoiy asarlari tilining izohli lugʻati* (the
-explanatory dictionary of Alisher Navoi's language, 4 volumes, Tashkent, Fan,
-1983–85) from page scans into a dataset.
+I'm turning an old dictionary of Alisher Navoi's language into an open dataset.
 
-Navoi wrote in Chagatai, the literary ancestor of modern Uzbek. The dictionary
-explains his words in modern Uzbek and says where he used them. Online I found it
-as page scans and as an Android app, but not as data that can be downloaded.
+Navoi wrote in Chagatai, the old literary form of Uzbek. In 1983–85 a 4-volume
+dictionary of his words came out in Tashkent (*Alisher Navoiy asarlari tilining
+izohli lugʻati*). It gives each word's meaning in modern Uzbek and where Navoi
+used it. I could only find it as scans and an Android app, nothing you can
+download as data. I like digging data out of old Soviet books, so here we are.
 
-**Status: early work, December 2026.** The parser runs on volume 1. No page has
-been released yet. The first release is planned for May 2027: about 100 pages,
-every row checked by a person.
+**It's early.** The code reads volume 1, but only page 21 is checked so far.
+I'm aiming for a first release of about 100 checked pages in May 2027.
 
-## What a row looks like
+## The data
 
-One row is one meaning of one word or phrase.
+One row = one meaning of one word or phrase. Page 21 is in
+[data/sample_page_21.csv](data/sample_page_21.csv).
 
 | Field | Example |
 |---|---|
@@ -26,59 +26,52 @@ One row is one meaning of one word or phrase.
 | `meaning_lat2026` | tuganmas, boqiy umr |
 | `source_raw` | Хазойинул-маоний, IVа-41; Хазойинул-маоний, IVа-15 |
 | `volume`, `page` | 1, 21 |
-| `status` | `checked` once a person has compared the row with the scan, Arabic aside |
-| `arab_status` | the same for `headword_arab`; empty if there is no Arabic yet |
+| `status` | `checked` or `unchecked` against the scan |
+| `arab_status` | same, for the Arabic spelling |
 
-There are also `homonym_number` and `meaning_number`. Meanings are given in
-Cyrillic, in the Latin alphabet of 1995, and in the alphabet that takes effect
-in April 2027 (ö, ğ, ş, ç). See [the nine rows of page 21](data/sample_page_21.csv). A person has checked them against
-the scan, except for the Arabic spellings.
+Plus `homonym_number` and `meaning_number`.
+
+Why two Latin columns: Uzbekistan switches to a new alphabet in April 2027
+(ö, ğ, ş, ç), so I'm keeping both.
+
+I can't read Arabic script yet, so the Arabic spellings are still `unchecked`.
 
 ## Run it
 
-Python 3.11 or newer, no dependencies.
+Python 3.11+, nothing to install.
 
 ```
 python -m navo parse raw/vol1.txt draft.csv --first 21 --last 23
 python -m navo latin draft.csv
 ```
 
-`parse` reads OCR text and writes a draft table. It also prints lines that look
-like the start of an article but could not be read. After you correct the
-Cyrillic by hand, `latin` fills both Latin columns again.
+`parse` makes a draft table and prints the lines it couldn't read. Fix the
+Cyrillic by hand, then `latin` refills both Latin columns.
 
-The OCR text is not in this repository. The parser expects the plain text of the
-[archive.org scan](https://archive.org/details/AlisherNavoyiAsarlariTiliningIzohliLugatiI),
-saved as `raw/vol1.txt`.
+You need the text of the
+[archive.org scan](https://archive.org/details/AlisherNavoyiAsarlariTiliningIzohliLugatiI)
+saved as `raw/vol1.txt`. It's not in this repo.
 
 Tests: `pip install pytest`, then `pytest`.
 
-## How well it works now
+## How good is it
 
-Compared with the scans of pages 21–23, the draft has all 25 headwords and 35 of
-36 rows. It missed one phrase and did not report it. Letters inside the rows
-still contain OCR errors, for example АБАДИИ for АБАДИЙ. Those are easy pages.
-On page 60 the draft has 8 of 12 rows: two of the lost ones were reported, two
-were not. So every row stays `unchecked` until a person compares it with the scan.
+Depends on the page. On pages 21–23 it got 35 of 36 rows. On page 60, only 8 of 12,
+because the OCR loses dashes there. The letters have typos too (АБАДИИ instead of
+АБАДИЙ). That's why every row has to be checked by hand.
 
-## Next
+## To do
 
-- Checks for empty fields, duplicates and words missing from the index in volume 4
-- Arabic spellings from that index
-- Compare OCR models on the same pages
-- Pages 21–120, checked row by row
+- check for empty fields, duplicates and missing words
+- take the Arabic spellings from the index in volume 4
+- try better OCR
+- pages 21–120
 
 ## Rights
 
-The code is under the MIT license. The license does not cover the dictionary.
-Navoi's verse is more than five hundred years old, but the definitions belong to
-the dictionary's authors and publisher. Permission will be requested before any
-larger part is published. This repository holds nine short rows as a sample, and
-no scans, OCR text or verse.
+The code is MIT. The dictionary isn't mine: the definitions belong to its authors
+and publisher, and I plan to ask for permission before releasing more. For now
+there are only nine short rows here, no scans.
 
-## Author
-
-navo is the idea and project of Behruz Izbaev
-([GitHub](https://github.com/bizb0630), [Hugging Face](https://huggingface.co/bizb0630)).
-Also by Behruz: [uzbek-idioms](https://huggingface.co/datasets/bizb0630/uzbek-idioms),
-a dataset of 4,408 rows from a printed dictionary of Uzbek idioms.
+I also made [uzbek-idioms](https://huggingface.co/datasets/bizb0630/uzbek-idioms),
+4,408 rows from a dictionary of Uzbek idioms.
