@@ -1,0 +1,15 @@
+[project]
+name = "navo"
+version = "0.1.0"
+description = "Turning the 1983-85 dictionary of Navoi's language into an open dataset"
+requires-python = ">=3.11"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["navo"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
