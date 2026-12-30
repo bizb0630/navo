@@ -76,3 +76,65 @@ def test_neighbours_correct_a_lost_watermark_and_a_misread_number():
     assert pages[4] == ["text", "4"]
     assert pages[5] == ["text", "8"]
     assert pages[7] == ["text", "7"]
+
+
+VERB = [
+    "ТОШ — 1. қаттиқ жисм:", "Муншаот, 135;", "2. оғирлик ўлчови:", "Вақфия, 716;",
+    "« бўл- — 1. қотмоқ:", "Муншаот, 136;",
+    "2. оғирлашмоқ:", "Муншаот, 137;",
+    "3. жим турмоқ:", "Муншаот, 138.",
+]
+
+
+def senses(rows):
+    return [(r["headword_cyr"], r["phrase_cyr"], r["meaning_number"]) for r in rows]
+
+
+def test_later_meanings_keep_the_phrase_and_its_verb_hyphen():
+    rows, suspects = parse({5: VERB}, 5, 5)
+    assert senses(rows) == [
+        ("ТОШ", "", "1"),
+        ("ТОШ", "", "2"),
+        ("ТОШ", "тош бўл-", "1"),
+        ("ТОШ", "тош бўл-", "2"),
+        ("ТОШ", "тош бўл-", "3"),
+    ]
+    assert rows[2]["meaning_cyr"] == "қотмоқ"
+    assert suspects == []
+
+
+def test_a_gap_in_the_numbers_is_reported_and_no_phrase_is_guessed():
+    lines = ["ТОШ — жисм:", "Вақфия, 716;", "« и нав — янги тош:", "Вақфия, 717;", "2. қотмоқ:"]
+    rows, suspects = parse({5: lines}, 5, 5)
+    assert senses(rows)[-1] == ("ТОШ", "", "2")
+    assert suspects == [(5, "2. қотмоқ:")]
+
+
+def test_page_by_page_gives_the_same_rows_as_the_whole_volume():
+    # One article on pages 5-8; the last meaning is cut by the end of page 7.
+    pages = {
+        5: VERB[:4] + ["5"],
+        6: VERB[4:6] + ["6"],
+        7: VERB[6:8] + ["3. жим тур-", "7"],
+        8: ["моқ, индамаслик:", "Муншаот, 138.", "ТОҒ — баланд жой:", "Вақфия, 718.", "8"],
+    }
+    whole, _ = parse(pages, 5, 8)
+    single = [row for page in pages for row in parse(pages, page, page)[0]]
+    assert single == whole
+    assert [r["page"] for r in whole] == [5, 5, 6, 7, 7, 8]
+    assert whole[4]["meaning_cyr"] == "жим турмоқ, индамаслик"
+    assert whole[4]["source_raw"] == "Муншаот, 138"
+
+
+def test_misread_watermark_still_ends_the_page():
+    text = "а\n1\nwww.ziyouz.com kutubxonasi\nб\n2\nwww.ziyouz.corr> kutubxonasi\nв\n3"
+    assert split_pages(text) == {1: ["а", "1"], 2: ["б", "2"], 3: ["в", "3"]}
+
+
+def test_glued_pages_are_cut_at_the_lost_page_number():
+    # No watermark at all after page 5.
+    mark = "\nwww.ziyouz.com kutubxonasi\n"
+    chunks = [f"text {n}\n{n}" for n in range(1, 11)]
+    chunks[4:6] = [chunks[4] + "\n" + chunks[5]]
+    pages = split_pages(mark.join(chunks))
+    assert pages == {n: [f"text {n}", str(n)] for n in range(1, 11)}

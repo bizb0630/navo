@@ -12,7 +12,8 @@ import re
 from collections import Counter
 from difflib import get_close_matches
 
-PAGE_END = "www.ziyouz.com kutubxonasi"  # watermark at the foot of every scan
+# Watermark at the foot of every scan. OCR can spoil it: "www.ziyouz.corr> kutubxonasi".
+PAGE_END = re.compile(r"^[ \t]*www\.ziyouz\S*[ \t]+kutub\w*[ \t]*$", re.MULTILINE)
 MAX_LOST_PAGES = 10
 CAPS = "А-ЯЁЎҚҒҲ"
 
@@ -60,11 +61,14 @@ def split_pages(text: str) -> dict[int, list[str]]:
     """Return {printed page number: non-empty lines}.
 
     OCR loses the watermark on some pages, so a plain count drifts, and it also
-    misreads page numbers. So each page asks its neighbours: the most common
-    difference between the printed number and the count is taken as the shift.
+    misreads page numbers. So the difference between the printed number and the
+    count is trusted only if a neighbour has the same one. If not, the page takes
+    the most common difference around it.
+    If a page is still missing, its number stands inside the next page: the two
+    were glued together, so they are cut there.
     """
     chunks = []
-    for chunk in text.split(PAGE_END):
+    for chunk in PAGE_END.split(text):
         lines = [line.strip() for line in chunk.splitlines()]
         chunks.append([line for line in lines if line])
 
@@ -77,9 +81,17 @@ def split_pages(text: str) -> dict[int, list[str]]:
 
     pages = {}
     for i, lines in enumerate(chunks):
-        nearby = [s for s in shifts[max(0, i - 5): i + 6] if s is not None]
-        shift = Counter(nearby).most_common(1)[0][0] if nearby else 0
+        nearby = Counter(s for s in shifts[max(0, i - 5): i + 6] if s is not None)
+        shift = nearby.most_common(1)[0][0] if nearby else 0
+        if nearby[shifts[i]] > 1:  # its own number, confirmed by a neighbour
+            shift = shifts[i]
         pages.setdefault(i + 1 + shift, []).extend(lines)
+
+    for page in sorted(pages):
+        lines, lost = pages[page], str(page - 1)
+        if page - 1 not in pages and lost in lines[1:-1]:
+            cut = lines.index(lost, 1) + 1
+            pages[page - 1], pages[page] = lines[:cut], lines[cut:]
     return pages
 
 
@@ -95,11 +107,22 @@ def build_phrase(headword: str, tail: str) -> str:
     return f"{word} {tail}"
 
 
+def split_number(text: str) -> tuple[str, str]:
+    """Split "1. meaning" into ("1", "meaning"); the number may be absent."""
+    numbered = NUMBERED.match(text)
+    return numbered.groups() if numbered else ("", text)
+
+
 def parse(pages: dict[int, list[str]], first: int, last: int) -> tuple[list[dict], list[tuple[int, str]]]:
-    """Return rows of the articles that start on pages `first`..`last`.
+    """Return the rows that start on pages `first`..`last`.
+
+    An article can run over several pages. So reading begins before `first`, to
+    know the headword that is still open there, and goes on after `last` until
+    the last row ends. One page gives the same rows as the whole volume.
 
     The second value lists (page, line) that look like the start of an article
-    or a phrase but were not understood.
+    or a phrase but were not understood, and meanings whose number does not
+    follow the one before: something was lost between them.
     """
     rows = []
     suspects = []
@@ -135,39 +158,52 @@ def parse(pages: dict[int, list[str]], first: int, last: int) -> tuple[list[dict
             in_meaning = False
         row["meaning_cyr"] = joined
 
-    # One page further, because the last article can run over the page end.
-    for page in range(first, last + 2):
-        for line in pages.get(page, []):
+    def result():
+        return (
+            [r for r in rows if first <= r["page"] <= last],
+            [s for s in suspects if first <= s[0] <= last],
+        )
+
+    for page in sorted(pages):
+        lines = pages[page]
+        if lines and lines[-1].isdecimal():  # the printed page number
+            lines = lines[:-1]
+        for line in lines:
             head = HEADWORD.match(line)
             phrase = PHRASE.match(line)
             numbered = NUMBERED.match(line)
 
-            if not (head or phrase) and LOOKS_LIKE_START.match(line) and page <= last:
+            if not (head or phrase) and LOOKS_LIKE_START.match(line):
                 suspects.append((page, line))
 
+            if page > last and (head or phrase or (numbered and not in_meaning)):
+                return result()
+
             if head:
-                if page > last:
-                    return rows, suspects
                 word, stem, homonym, text = head.groups()
                 word = word.strip().replace("6", "Б") + stem
-                first_meaning = NUMBERED.match(text)
-                number = ""
-                if first_meaning:
-                    number, text = first_meaning.groups()
+                number, text = split_number(text)
                 start(page, word, (homonym or "").replace("1", "I"), "", number, text)
             elif row is None:
                 continue
             elif phrase:
                 tail, text = phrase.groups()
-                tail, text = tail.rstrip(" -"), text.lstrip(" -")
+                stem = "-" if re.search(r"\w-[ -]*$", tail) else ""  # "бўл-" is a verb
+                tail = tail.rstrip(" -") + stem
+                number, text = split_number(text.lstrip(" -"))
                 word = row["headword_cyr"]
-                start(page, word, row["homonym_number"], build_phrase(word, tail), "", text)
+                start(page, word, row["homonym_number"], build_phrase(word, tail), number, text)
             elif numbered and not in_meaning:
                 number, text = numbered.groups()
-                start(page, row["headword_cyr"], row["homonym_number"], "", number, text)
+                follows = row["meaning_number"] == str(int(number) - 1)
+                if not follows:
+                    suspects.append((page, line))
+                # "2." after a phrase without "1." belongs to a phrase OCR has lost.
+                same_phrase = row["phrase_cyr"] if follows else ""
+                start(page, row["headword_cyr"], row["homonym_number"], same_phrase, number, text)
             elif in_meaning:
                 add_meaning(line)
             else:
                 source = find_source(line)
                 row["source_raw"] = "; ".join(filter(None, [row["source_raw"], source]))
-    return rows, suspects
+    return result()
